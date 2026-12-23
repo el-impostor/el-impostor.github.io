@@ -176,11 +176,16 @@ with sync_playwright() as p:
         check(links.count() == 1 and links.get_attribute('href') == donar and links.get_attribute('target') == '_blank', 'web: botón de donación con el enlace configurado')
         pg.screenshot(path=str(SHOTS / 'home_donar.png'))
     else: check(links.count() == 0, 'web: sin enlace configurado no hay botón')
+    # sello Itaquest: chip y pie en Inicio, siempre en pestaña nueva
+    iq = pg.locator('a.iq')
+    check(iq.count() == 2 and all(iq.nth(i).get_attribute('href') == 'https://itaquest.com/?desde=impostor' and iq.nth(i).get_attribute('target') == '_blank' for i in range(2)), 'web: chip y pie de Itaquest en Inicio')
+    check(pg.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0, 'web: Inicio con el sello sin scroll horizontal')
     click(pg, '[data-a="nav"][data-to="settings"]')
     check('sin nombres, palabras ni cookies' in pg.locator('main').inner_text(), 'web: ajustes explica lo que cuenta el servidor')
     ctx.close()
     page.goto(URL); page.wait_for_timeout(200)
     check(page.locator('a.donar').count() == 0, 'artefacto: sin botón de donación')
+    check(page.locator('a.iq').count() == 0, 'artefacto: sin sello de Itaquest')
     b.close()
 
 print('Errores JS:', errors[:5])

@@ -438,6 +438,27 @@ svg { width: 22px; height: 22px; flex: none; }
 .status.crew { border-color: var(--crew); color: var(--crew); background: color-mix(in srgb, var(--crew) 10%, transparent); }
 .status.imp { border-color: var(--imp); color: var(--imp); background: color-mix(in srgb, var(--imp) 10%, transparent); }
 
+/* Sello Itaquest (Itaquest/diseno/sello): colores de la marca, según el tema elegido en la app */
+@font-face{font-family:'Fraunces IQ';src:url(fonts/fraunces-latin-full-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Inter IQ';src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');font-weight:100 900;font-display:swap}
+.iq{--iq-ink:#EEF2F7;--iq-muted:#A9B4C2;--iq-line:#24384F;--iq-card:#122235;--iq-sea:#7DB4F0;--iq-tint:#16314F;font-family:'Inter IQ',system-ui,sans-serif;color:var(--iq-ink);text-decoration:none}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .iq{--iq-ink:#0E1B2C;--iq-muted:#4A5568;--iq-line:#DDD5C7;--iq-card:#FFFFFF;--iq-sea:#1D5FA8;--iq-tint:#EAF1F9;}}
+:root[data-theme="light"] .iq{--iq-ink:#0E1B2C;--iq-muted:#4A5568;--iq-line:#DDD5C7;--iq-card:#FFFFFF;--iq-sea:#1D5FA8;--iq-tint:#EAF1F9;}
+.iq-vela{width:1.25em;height:1.25em;flex:none;display:block;color:var(--iq-sea)}
+.iq-marca{font-family:'Fraunces IQ',Georgia,serif;font-weight:650;letter-spacing:-.01em;color:var(--iq-ink)}
+.iq-chip{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 9px;border-radius:16px;background:var(--iq-card);border:1px solid var(--iq-line);font-size:13px;font-weight:600}
+.iq-chip .iq-de{color:var(--iq-muted);font-weight:500}
+.iq-pie{display:block;background:var(--iq-tint);border-radius:16px;padding:18px 18px 16px}
+.iq-fila{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+.iq-pie .iq-vela{width:30px;height:30px}
+.iq-texto{display:block;margin:8px 0 12px;font-size:14px;line-height:1.45;color:var(--iq-muted)}
+.iq-enlace{font-size:15px;font-weight:700;color:var(--iq-sea)}
+.iq-tarjeta{display:flex;gap:14px;align-items:center;background:var(--iq-card);border:1px solid var(--iq-line);border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.4}
+.iq-tarjeta .iq-vela{width:40px;height:40px}
+.iq-tarjeta b{display:block;font-size:15px;margin-bottom:2px}
+.iq-tarjeta .iq-sub{color:var(--iq-muted)}
+.iq-flecha{margin-left:auto;color:var(--iq-sea);font-size:22px;font-weight:600}
+.iq:focus-visible{border-radius:16px}
 </style>
 </head>
 <body>
@@ -1144,6 +1165,16 @@ const RelayRoom = (() => {
   // enlace de donación: solo en la versión web y si build.py lo ha configurado (web/donar-url.txt)
   const DONAR = /^https:\/\/[^\s"'<>]+$/.test(String(window.IMPOSTOR_DONAR || '')) ? window.IMPOSTOR_DONAR : '';
   const donarLink = txt => DONAR ? `<a class="link donar" href="${esc(DONAR)}" target="_blank" rel="noopener">${txt}</a>` : '';
+
+  /* Sello Itaquest (diseño en Itaquest/diseno/sello): solo en la versión web. Tres piezas fijas que no tapan nada:
+     chip y pie en Inicio, y tarjeta al acabar la partida. `?desde=impostor` solo dice de qué app llega la visita. */
+  const SELLO = window.IMPOSTOR_STANDALONE === true;
+  const IQ_A = 'href="https://itaquest.com/?desde=impostor" target="_blank" rel="noopener"';
+  const IQ_VELA = '<svg class="iq-vela" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="10" r="6.5" fill="#F2B35C"/><path d="M30 21V45H11C17 39 24 30 30 21Z" fill="currentColor" opacity=".35"/><path d="M34 19V45H53C49 35 43 26 34 19Z" fill="currentColor"/><path d="M32 19V48M8 55c6-5 10-5 16 0s10 5 16 0 10-5 16 0" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+  const IQ_MARCA = '<span class="iq-marca">Itaquest</span>';
+  const selloChip = () => SELLO ? `<a class="iq iq-chip" ${IQ_A}>${IQ_VELA}<span class="iq-de">de</span>${IQ_MARCA}</a>` : '';
+  const selloPie = () => SELLO ? `<a class="iq iq-pie" ${IQ_A}><span class="iq-fila">${IQ_VELA}<span>El Impostor es una app de ${IQ_MARCA}</span></span><span class="iq-texto">Apps gratis y sin anuncios para entrenar el cuerpo, la mente y el estudio.</span><span class="iq-enlace">Descubre las demás en itaquest.com →</span></a>` : '';
+  const selloTarjeta = () => SELLO ? `<a class="iq iq-tarjeta" ${IQ_A}>${IQ_VELA}<span><b>¿Te ha servido? Hay más.</b><span class="iq-sub">Otras apps gratis de Itaquest para tu cuerpo y tu mente.</span></span><span class="iq-flecha" aria-hidden="true">→</span></a>` : '';
   /* ---------- sonidos (sintetizados con Web Audio: no hay archivos que cargar) ---------- */
   const Sound = (() => {
     let ctx = null;
@@ -1356,6 +1387,7 @@ const RelayRoom = (() => {
     const g = Store.game, live = g && g.phase !== 'end';
     const s = setup(), m = R.modeById(s.mode);
     return `<main class="home">
+      ${selloChip()}
       <div class="home-top">
         <div class="brand">
           <div class="brand-kicker">Juego de deducción · 3 a 30 jugadores</div>
@@ -1386,6 +1418,7 @@ const RelayRoom = (() => {
         <button class="link" data-a="nav" data-to="settings">Ajustes</button>
         ${donarLink('Invítame a un café')}
       </div>
+      ${selloPie()}
       ${storageOk ? '' : '<p class="note warn">Este navegador no permite guardar datos: las palabras y estadísticas se perderán al cerrar.</p>'}
     </main>`;
   };
@@ -1820,6 +1853,7 @@ const RelayRoom = (() => {
           ${elims.map(e => `<li>Votación ${e.round}: fuera ${esc(g.players[e.idx].name)} (${e.role === 'impostor' ? 'impostor' : 'inocente'})</li>`).join('')}
           ${g.clues.length ? `<li>${plural(g.clues.length, 'pista anotada', 'pistas anotadas')}</li>` : ''}
         </ul></section>
+      ${selloTarjeta()}
     </main>
     ${DONAR ? `<p class="muted small center">¿Os ha gustado? ${donarLink('Invítame a un café')}</p>` : ''}
     <footer class="bar"><div class="bar-in two"><button class="btn" data-a="end-setup">Cambiar ajustes</button><button class="btn btn-accent" data-a="rematch">Revancha</button></div></footer>`;
@@ -2976,7 +3010,7 @@ ${exitBox}
         ${statusLine(g)}`;
       foot = `<button class="btn btn-accent big" data-a="jh-after" ${g.guessState === 'pending' ? 'disabled' : ''}>Continuar</button>`;
     } else if (g.phase === 'end') {
-      body = endBody(g);
+      body = endBody(g) + selloTarjeta();
       foot = `<button class="btn btn-accent big" data-a="jh-new">Otra partida con la misma sala</button>`;
     }
     return head + `<main class="pad jam">${jamBar(j.code, conn + myCardBtn)}${myCard}${body}${exitBox}</main><footer class="bar"><div class="bar-in">${foot}</div></footer>`;
@@ -3064,7 +3098,7 @@ ${exitBox}
       body = `<div class="win ${R2.w === 'crew' ? 'crew' : 'imp'}"><div class="win-k">${won ? 'Has ganado' : 'Has perdido'} · Ganan</div><div class="win-t">${winTitle(R2.w, s.r.un, R2.roles && R2.roles.filter(Boolean).length > 1)}</div><p>${esc(reasonText(R2.rs, R2.wr))}</p></div>
         ${secretBlock(R2.word, picSrc(R2.img, R2.data || ''), R2.cat, R2.imp, picSrc(R2.impImg, R2.impData || ''))}
         <ul class="roles">${pl.map((p, i) => `<li class="${R2.roles && R2.roles[i] ? 'impostor' : 'crew'}"><span class="rl-n">${esc(p.n)}${i === me ? ' <small>(tú)</small>' : ''}</span><span class="rl-r">${R2.roles && R2.roles[i] ? (s.r.un ? 'Infiltrado' : 'Impostor') : 'Jugador'}</span><span class="rl-s">${p.a ? 'Sigue' : 'Fuera'}</span></li>`).join('')}</ul>
-        <p class="muted center">Esperando a que el anfitrión empiece otra partida…</p>`;
+        <p class="muted center">Esperando a que el anfitrión empiece otra partida…</p>${selloTarjeta()}`;
     }
     return head + `<main class="pad jam">${s.ph !== 'lobby' ? jamBar(code, myBtn) : ''}${myCard}${body}${leave}</main>`;
   };

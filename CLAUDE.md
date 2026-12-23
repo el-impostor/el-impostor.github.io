@@ -77,6 +77,7 @@ node test/relay-dev.mjs 8787          # servidor de salas en local para probar a
 - **Sonidos:** sintetizados con Web Audio (sin archivos); se desactivan en Ajustes.
 
 - **Monetización (de momento):** botón «Invítame a un café» solo en la web, que aparece si `web/donar-url.txt` (o `DONAR_URL`) tiene un enlace `https://`. El servidor cuenta por día salas, partidas y papeles repartidos (Durable Object `Contador`, sin nombres, palabras ni cookies); se ven en `https://impostor-salas.impostor-salas.workers.dev/estadisticas`.
+- **Sello Itaquest (solo en la web):** chip y pie en Inicio y tarjeta al acabar la partida (`selloChip`, `selloPie` y `selloTarjeta` en `app.js`; estilos en `web/template.html`). Sus fuentes van en `web/fonts` y las guarda el service worker. El artefacto de Claude no lo lleva.
 
 ## Dónde está publicado
 - Web: https://el-impostor.github.io (repositorio `el-impostor/el-impostor.github.io`, organización de GitHub; se publica sola en cada push a `main`).

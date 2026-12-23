@@ -691,7 +691,7 @@ ${exitBox}
         ${statusLine(g)}`;
       foot = `<button class="btn btn-accent big" data-a="jh-after" ${g.guessState === 'pending' ? 'disabled' : ''}>Continuar</button>`;
     } else if (g.phase === 'end') {
-      body = endBody(g);
+      body = endBody(g) + selloTarjeta();
       foot = `<button class="btn btn-accent big" data-a="jh-new">Otra partida con la misma sala</button>`;
     }
     return head + `<main class="pad jam">${jamBar(j.code, conn + myCardBtn)}${myCard}${body}${exitBox}</main><footer class="bar"><div class="bar-in">${foot}</div></footer>`;
@@ -779,7 +779,7 @@ ${exitBox}
       body = `<div class="win ${R2.w === 'crew' ? 'crew' : 'imp'}"><div class="win-k">${won ? 'Has ganado' : 'Has perdido'} · Ganan</div><div class="win-t">${winTitle(R2.w, s.r.un, R2.roles && R2.roles.filter(Boolean).length > 1)}</div><p>${esc(reasonText(R2.rs, R2.wr))}</p></div>
         ${secretBlock(R2.word, picSrc(R2.img, R2.data || ''), R2.cat, R2.imp, picSrc(R2.impImg, R2.impData || ''))}
         <ul class="roles">${pl.map((p, i) => `<li class="${R2.roles && R2.roles[i] ? 'impostor' : 'crew'}"><span class="rl-n">${esc(p.n)}${i === me ? ' <small>(tú)</small>' : ''}</span><span class="rl-r">${R2.roles && R2.roles[i] ? (s.r.un ? 'Infiltrado' : 'Impostor') : 'Jugador'}</span><span class="rl-s">${p.a ? 'Sigue' : 'Fuera'}</span></li>`).join('')}</ul>
-        <p class="muted center">Esperando a que el anfitrión empiece otra partida…</p>`;
+        <p class="muted center">Esperando a que el anfitrión empiece otra partida…</p>${selloTarjeta()}`;
     }
     return head + `<main class="pad jam">${s.ph !== 'lobby' ? jamBar(code, myBtn) : ''}${myCard}${body}${leave}</main>`;
   };

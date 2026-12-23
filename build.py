@@ -28,9 +28,9 @@ w = w.replace('/*STYLES*/', styles).replace('/*WORDS*/', words).replace('/*RULES
 wr(out/'index.html', w)
 wr(out/'sw.js', rd('web/sw.js').replace('__VERSION__', time.strftime('%Y%m%d%H%M%S')))
 for f in ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png']: shutil.copy(pathlib.Path('web')/f, out/f)
-shutil.copytree('web/vendor', out/'vendor', dirs_exist_ok=True)
+for d in ['vendor', 'fonts']: shutil.copytree(pathlib.Path('web')/d, out/d, dirs_exist_ok=True)
 # quitar archivos que ya no se generan (sin borrar carpetas: en Windows OneDrive o el editor pueden tenerlas abiertas)
-made = {out/'index.html', out/'sw.js'} | {out/f.name for f in pathlib.Path('web').glob('*') if f.suffix in ('.png', '.webmanifest')} | {out/'vendor'/f.relative_to('web/vendor') for f in pathlib.Path('web/vendor').rglob('*') if f.is_file()}
+made = {out/'index.html', out/'sw.js'} | {out/f.name for f in pathlib.Path('web').glob('*') if f.suffix in ('.png', '.webmanifest')} | {out/f.relative_to('web') for d in ['vendor', 'fonts'] for f in (pathlib.Path('web')/d).rglob('*') if f.is_file()}
 for f in old - made: f.unlink()
 with zipfile.ZipFile('dist/el-impostor-web.zip', 'w', zipfile.ZIP_DEFLATED) as z:
     for f in sorted(out.rglob('*')):

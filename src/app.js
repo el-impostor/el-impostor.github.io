@@ -22,6 +22,16 @@
   // enlace de donación: solo en la versión web y si build.py lo ha configurado (web/donar-url.txt)
   const DONAR = /^https:\/\/[^\s"'<>]+$/.test(String(window.IMPOSTOR_DONAR || '')) ? window.IMPOSTOR_DONAR : '';
   const donarLink = txt => DONAR ? `<a class="link donar" href="${esc(DONAR)}" target="_blank" rel="noopener">${txt}</a>` : '';
+
+  /* Sello Itaquest (diseño en Itaquest/diseno/sello): solo en la versión web. Tres piezas fijas que no tapan nada:
+     chip y pie en Inicio, y tarjeta al acabar la partida. `?desde=impostor` solo dice de qué app llega la visita. */
+  const SELLO = window.IMPOSTOR_STANDALONE === true;
+  const IQ_A = 'href="https://itaquest.com/?desde=impostor" target="_blank" rel="noopener"';
+  const IQ_VELA = '<svg class="iq-vela" viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="10" r="6.5" fill="#F2B35C"/><path d="M30 21V45H11C17 39 24 30 30 21Z" fill="currentColor" opacity=".35"/><path d="M34 19V45H53C49 35 43 26 34 19Z" fill="currentColor"/><path d="M32 19V48M8 55c6-5 10-5 16 0s10 5 16 0 10-5 16 0" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+  const IQ_MARCA = '<span class="iq-marca">Itaquest</span>';
+  const selloChip = () => SELLO ? `<a class="iq iq-chip" ${IQ_A}>${IQ_VELA}<span class="iq-de">de</span>${IQ_MARCA}</a>` : '';
+  const selloPie = () => SELLO ? `<a class="iq iq-pie" ${IQ_A}><span class="iq-fila">${IQ_VELA}<span>El Impostor es una app de ${IQ_MARCA}</span></span><span class="iq-texto">Apps gratis y sin anuncios para entrenar el cuerpo, la mente y el estudio.</span><span class="iq-enlace">Descubre las demás en itaquest.com →</span></a>` : '';
+  const selloTarjeta = () => SELLO ? `<a class="iq iq-tarjeta" ${IQ_A}>${IQ_VELA}<span><b>¿Te ha servido? Hay más.</b><span class="iq-sub">Otras apps gratis de Itaquest para tu cuerpo y tu mente.</span></span><span class="iq-flecha" aria-hidden="true">→</span></a>` : '';
   /* ---------- sonidos (sintetizados con Web Audio: no hay archivos que cargar) ---------- */
   const Sound = (() => {
     let ctx = null;
@@ -234,6 +244,7 @@
     const g = Store.game, live = g && g.phase !== 'end';
     const s = setup(), m = R.modeById(s.mode);
     return `<main class="home">
+      ${selloChip()}
       <div class="home-top">
         <div class="brand">
           <div class="brand-kicker">Juego de deducción · 3 a 30 jugadores</div>
@@ -264,6 +275,7 @@
         <button class="link" data-a="nav" data-to="settings">Ajustes</button>
         ${donarLink('Invítame a un café')}
       </div>
+      ${selloPie()}
       ${storageOk ? '' : '<p class="note warn">Este navegador no permite guardar datos: las palabras y estadísticas se perderán al cerrar.</p>'}
     </main>`;
   };
@@ -698,6 +710,7 @@
           ${elims.map(e => `<li>Votación ${e.round}: fuera ${esc(g.players[e.idx].name)} (${e.role === 'impostor' ? 'impostor' : 'inocente'})</li>`).join('')}
           ${g.clues.length ? `<li>${plural(g.clues.length, 'pista anotada', 'pistas anotadas')}</li>` : ''}
         </ul></section>
+      ${selloTarjeta()}
     </main>
     ${DONAR ? `<p class="muted small center">¿Os ha gustado? ${donarLink('Invítame a un café')}</p>` : ''}
     <footer class="bar"><div class="bar-in two"><button class="btn" data-a="end-setup">Cambiar ajustes</button><button class="btn btn-accent" data-a="rematch">Revancha</button></div></footer>`;
